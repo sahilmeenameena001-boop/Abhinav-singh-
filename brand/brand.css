@@ -521,22 +521,11 @@ SOFTWARE.
   position: absolute;
   inset-block-start: 50%;
   inset-inline-start: 1%;
-  width: min(57%, 59rem);
-  aspect-ratio: 196 / 209;
+  width: min(66%, 65rem);
   transform: translateY(-50%);
   overflow: hidden;
   opacity: .11;
   pointer-events: none;
-}
-
-.chambers-hero-watermark img {
-  position: absolute;
-  width: 606.12%;
-  max-width: none;
-  height: auto;
-  left: -252.55%;
-  top: -101.44%;
-  filter: url(#chambers-logo-ink);
 }
 
 @media (max-width: 767px) {
@@ -798,12 +787,4 @@ main > section h2 + p,
 .chambers-work-title span {
   display: inline-block;
   max-width: 100%;
-}
-
-.chambers-hero-logo-watermark {
-  align-self: center;
-  width: min(100%, 8rem);
-  margin-bottom: .4rem;
-  opacity: .3;
-  pointer-events: none;
 }
