@@ -240,7 +240,7 @@ function openLinkedPractice() {
   if (row instanceof HTMLDetailsElement) row.open = true;
 }
 
-openLinkedPractice();
+if (performance.getEntriesByType("navigation")[0]?.type !== "reload") openLinkedPractice();
 addEventListener("hashchange", openLinkedPractice);
 installPhoneMenu();
 markNavigation();
