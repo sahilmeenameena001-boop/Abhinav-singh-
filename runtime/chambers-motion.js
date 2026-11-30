@@ -16,7 +16,12 @@ function reveal(engine, targets, trigger) {
 function maskImage(engine, frame, { hero = false, parallax = false } = {}) {
   const img = frame.querySelector("img");
   if (!img) return;
-  const tween = engine.fromTo(frame, {clipPath: "inset(100% 0 0 0)"}, {
+  const initialMask = frame.matches(".chambers-work-frame")
+    ? "inset(0 100% 0 0)"
+    : frame.matches(".chambers-portrait-frame")
+      ? "inset(0 50% 0 50%)"
+      : "inset(100% 0 0 0)";
+  const tween = engine.fromTo(frame, {clipPath: initialMask}, {
     clipPath: "inset(0% 0 0 0)", duration: motionTokens.mask, ease: motionTokens.reveal,
     clearProps: "clipPath",
     ...(hero ? {paused: true} : {scrollTrigger: {trigger: frame, start: "top 90%", once: true}}),
@@ -234,7 +239,8 @@ function signature() {
     sessionStorage.setItem("chambers-signature", "1");
   } catch { return; }
   const logo = document.querySelector("#hero .chambers-logo");
-  logo?.animate([{opacity: .35}, {opacity: 1}], {duration: 520, easing: "cubic-bezier(.22,1,.36,1)"});
+  logo?.classList.add("motion-logo-signature");
+  logo?.addEventListener("animationend", () => logo.classList.remove("motion-logo-signature"), {once: true});
 }
 
 function openLinkedPractice() {
@@ -253,15 +259,6 @@ installAccordions();
 installReadingProgress();
 signature();
 installMotion();
-addEventListener("pagereveal", event => {
-  if (!event.viewTransition || performance.getEntriesByType("navigation")[0]?.type === "back_forward" || location.hash) return;
-  const heading = document.querySelector("main h1");
-  if (!heading) return;
-  heading.tabIndex = -1;
-  heading.focus({preventScroll: true});
-});
-
-
 function installSectionNavigation() {
   const nav = document.querySelector(".motion-section-nav");
   if (!nav || !window.IntersectionObserver) return;

@@ -33,13 +33,34 @@ async function run() {
         assert.equal(await toggle.getAttribute("aria-expanded"), "false");
         await toggle.click();
         await menu.getByRole("link", {name: "About"}).click();
-        await page.waitForURL("**/#about-us");
+        await page.waitForURL("**/about/");
+        await page.getByRole("heading", {name: "About the Chambers", level: 1}).waitFor();
         await menu.waitFor({state: "hidden"});
       } else if (width === 1440) {
         await page.getByRole("link", {name: "Schedule an appointment", exact: true}).click();
         await page.waitForURL("**/appointment/");
         await page.goBack();
         await page.waitForURL(base + "/");
+        const nav = page.locator(".chambers-desktop-nav");
+        for (const [label, route] of [["About", "about"], ["Services", "practice-areas"], ["FAQs", "faqs"], ["Let's talk", "appointment"]]) {
+          await nav.getByRole("link", {name: label, exact: true}).click();
+          await page.waitForURL(`**/${route}/`);
+          await page.goBack();
+          await page.waitForURL(base + "/");
+        }
+        const geometry = await page.evaluate(() => {
+          const pairs = [
+            [".chambers-work-layout > p", ".chambers-work-frame"],
+            [".chambers-team-copy", ".chambers-portrait-frame"],
+            [".chambers-speaking-layout > div:nth-child(2)", ".chambers-speaking-frame"],
+          ];
+          return pairs.map(([copy, photo]) => {
+            const a = document.querySelector(copy).getBoundingClientRect();
+            const b = document.querySelector(photo).getBoundingClientRect();
+            return [Math.abs(a.top - b.top), Math.abs(a.bottom - b.bottom)];
+          });
+        });
+        for (const pair of geometry) assert.ok(pair.every(delta => delta < 2), JSON.stringify(geometry));
       }
       await page.close();
     }
