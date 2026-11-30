@@ -528,6 +528,11 @@ SOFTWARE.
   pointer-events: none;
 }
 
+/* Keep the crest above the wordmark in the logo artwork. */
+.chambers-hero-watermark img {
+  clip-path: inset(27.8% 0 43.8%);
+}
+
 @media (max-width: 767px) {
   .chambers-hero-watermark {
     inset-inline-start: -8%;
