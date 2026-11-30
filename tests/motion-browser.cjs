@@ -34,7 +34,7 @@ async function run() {
         await toggle.click();
         await menu.getByRole("link", {name: "About"}).click();
         await page.waitForURL("**/about/");
-        await page.getByRole("heading", {name: "About the Chambers", level: 1}).waitFor();
+        await page.getByRole("heading", {name: "Abhinav Singh", level: 1}).waitFor();
         await menu.waitFor({state: "hidden"});
       } else if (width === 1440) {
         await page.getByRole("link", {name: "Schedule an appointment", exact: true}).click();
@@ -50,7 +50,7 @@ async function run() {
         }
         const geometry = await page.evaluate(() => {
           const pairs = [
-            [".chambers-work-layout > p", ".chambers-work-frame"],
+            [".chambers-work-layout > .chambers-work-copy", ".chambers-work-frame"],
             [".chambers-team-copy", ".chambers-portrait-frame"],
             [".chambers-speaking-layout > div:last-child", ".chambers-speaking-frame"],
           ];
