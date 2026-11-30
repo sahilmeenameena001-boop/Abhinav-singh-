@@ -357,3 +357,22 @@ header nav a.motion-nav-appointment {
   .chambers-about-bio .chambers-team-figure { min-height: 17rem; }
   .chambers-about-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
 }
+
+.chambers-about-court {
+  align-self: start;
+  min-width: 0;
+  margin: 0;
+}
+
+.chambers-about-court img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chambers-about-court figcaption {
+  margin-top: .5rem;
+  font-size: .8125rem;
+}
+
+.chambers-about-court figcaption a { text-decoration: underline; }
