@@ -422,12 +422,12 @@ SOFTWARE.
   color: var(--sar-color-accent);
 }
 
-.chambers-hero-copy a[href="#contact"] {
+.chambers-hero-copy a[href="./appointment/"] {
   background: var(--sar-color-accent);
   color: var(--sar-color-color-4);
 }
 
-.chambers-hero-copy a[href="#contact"]:hover {
+.chambers-hero-copy a[href="./appointment/"]:hover {
   background: var(--sar-color-auto-2c1a1d);
 }
 

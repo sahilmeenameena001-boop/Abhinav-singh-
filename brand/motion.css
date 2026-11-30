@@ -1,0 +1,174 @@
+:root {
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --motion-hover: .3s;
+}
+
+.motion-header-sentinel { position: absolute; top: 64px; width: 1px; height: 1px; pointer-events: none; }
+#hero > header { transition: background-color var(--motion-hover) var(--motion-ease); }
+#hero > header.motion-header-scrolled { background-color: var(--sar-color-accent); }
+header nav a[aria-current] { text-decoration: underline; text-underline-offset: .3em; }
+header nav a:focus-visible, .motion-menu-toggle:focus-visible, .motion-menu button:focus-visible,
+.appointment-page :is(button, input):focus-visible { outline: 2px solid var(--sar-color-primary); outline-offset: 4px; }
+
+.motion-menu-toggle { display: none; }
+.motion-menu-ready .chambers-phone-menu { display: none; }
+@media (max-width: 767px) {
+  .motion-menu-ready .chambers-existing-menu { display: none; }
+  .motion-menu-ready .motion-menu-toggle { display: grid; }
+}
+.chambers-phone .motion-menu-toggle { display: grid; }
+.motion-menu-toggle { place-content: center; gap: 5px; min-width: 44px; min-height: 44px; }
+.motion-menu-toggle span { width: 23px; height: 2px; background: var(--sar-color-color-4); }
+.motion-menu {
+  position: fixed; inset: 0; margin: 0; width: 100%; max-width: none; height: 100%; max-height: none;
+  padding: clamp(1.5rem, 8vw, 3rem); color: var(--sar-color-color-4);
+  background: var(--sar-color-accent); overflow: auto; overscroll-behavior: contain;
+}
+.motion-menu-close { min-height: 44px; display: block; margin-inline-start: auto; padding-inline: .75rem; }
+.motion-menu nav { display: grid; margin-top: 2rem; }
+.motion-menu nav a {
+  display: flex; align-items: center; min-height: 54px; border-bottom: 1px solid var(--sar-color-color-9);
+  font: 1.75rem/1.25 var(--sar-font-heading);
+}
+html.motion-menu-open, html.motion-menu-open body { overflow: hidden; }
+
+.chambers-practice-card, main article.group { transition: background-color var(--motion-hover) var(--motion-ease), transform var(--motion-hover) var(--motion-ease); }
+.chambers-portrait-frame img, main article.group img { transition: scale var(--motion-hover) var(--motion-ease), filter var(--motion-hover) var(--motion-ease); }
+.motion-reading-progress {
+  position: fixed; z-index: 60; inset: 0 0 auto; height: 3px; background: var(--sar-color-primary);
+  transform: scaleX(0); transform-origin: left; pointer-events: none;
+}
+.motion-practice-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .25em; }
+.motion-practice-link:focus-visible { outline: 2px solid var(--sar-color-primary); outline-offset: 3px; }
+#services .chambers-practice-card:focus-within { background-color: var(--sar-color-color-1); }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .chambers-practice-card:hover, main article.group:hover { transform: translateY(-4px); }
+  .chambers-practice-card:hover { background-color: var(--sar-color-color-1); }
+  .chambers-portrait-frame img { filter: grayscale(1); }
+  .chambers-team-figure:hover img, .chambers-team-figure:focus-within img { scale: 1.035; filter: none; }
+  main article.group:hover img, main article.group:focus-within img { scale: 1.045; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: motion-route-out .22s var(--motion-ease) both; }
+  ::view-transition-new(root) { animation: motion-route-in .32s var(--motion-ease) .22s both; }
+  ::view-transition-group(root) { animation-duration: .54s; background: var(--sar-color-accent); }
+  @keyframes motion-route-out { to { opacity: 0; transform: translateY(-8px); } }
+  @keyframes motion-route-in { from { opacity: 0; transform: translateY(8px); } }
+  .motion-menu[open] nav a { animation: motion-menu-link .3s var(--motion-ease) calc(var(--menu-item, 0) * 65ms) both; }
+  @keyframes motion-menu-link { from { opacity: 0; transform: translateY(8px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hero .chambers-hero-art, [data-motion-photo] { animation: none; }
+  .chambers-practice-card, main article.group, .chambers-portrait-frame img, main article.group img { transition: none; }
+}
+
+.appointment-page { max-width: 52rem; margin-inline: auto; }
+.appointment-page h1 { color: var(--sar-color-accent); }
+.appointment-page > p { margin-top: 1rem; }
+.appointment-page a { text-decoration: underline; text-underline-offset: .2em; }
+.appointment-notice { border-inline-start: 3px solid var(--sar-color-primary); padding: .85rem 1rem; background: var(--sar-color-color-5); }
+.appointment-page progress { width: 100%; height: .45rem; accent-color: var(--sar-color-primary); }
+.appointment-status { margin-top: 1.5rem; font-weight: 600; }
+.appointment-form { margin-top: 1.5rem; padding: clamp(1rem, 4vw, 2.5rem); border: 1px solid var(--sar-color-color-8); background: var(--sar-color-color-4); }
+.appointment-form [hidden] { display: none; }
+.appointment-form h2 { font: clamp(1.5rem, 4vw, 2rem)/1.2 var(--sar-font-heading); margin-bottom: 1rem; }
+.appointment-field { margin-block: 1rem; }
+.appointment-field label { display: block; font-weight: 600; }
+.appointment-field :is(input, select) {
+  width: 100%; min-height: 44px; margin-top: .35rem; padding: .55rem;
+  color: var(--sar-color-accent); background: var(--sar-color-background);
+  border: 1px solid var(--sar-color-accent); border-radius: 4px; font-size: 1rem;
+}
+.appointment-field :is(input, select):focus-visible { outline: 2px solid var(--sar-color-accent); outline-offset: 2px; }
+.appointment-field [aria-invalid="true"] { border-color: #8c2c34; }
+.appointment-error { color: #8c2c34; font-size: .9rem; }
+.appointment-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.5rem; }
+.appointment-actions button, .appointment-review button {
+  min-height: 44px; padding: .5rem 1rem; border: 1px solid var(--sar-color-accent);
+  border-radius: 2px; cursor: pointer;
+}
+.appointment-actions button:last-child { background: var(--sar-color-accent); color: var(--sar-color-color-4); }
+.appointment-actions button:disabled { opacity: .55; cursor: default; }
+.appointment-review div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--sar-color-color-8); padding-block: .65rem; }
+.appointment-review dt { font-weight: 600; }
+.appointment-review dd { overflow-wrap: anywhere; text-align: end; }
+#appointment-result:not(:empty) { margin-top: 1rem; }
+
+#hero .chambers-hero-art.motion-hero-managed { animation: none; }
+.appointment-mode legend { font-weight: 600; }
+.appointment-field.appointment-mode label {
+  display: flex; align-items: center; gap: .6rem; min-height: 44px;
+  border: 1px solid var(--sar-color-color-8); margin-block: .35rem; padding: .4rem .65rem;
+  transition: border-color var(--motion-hover) var(--motion-ease);
+}
+.appointment-field.appointment-mode input {
+  width: 1.1rem; height: 1.1rem; min-height: 0; margin: 0; accent-color: var(--sar-color-accent);
+}
+.appointment-mode label:has(:checked) { border-color: var(--sar-color-accent); }
+.appointment-mode > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .5rem; }
+
+.motion-practice-preview { display: none; }
+.motion-practice-index summary {
+  transition: background-color var(--motion-hover) var(--motion-ease);
+}
+.motion-practice-index summary:focus-visible { background-color: var(--sar-color-color-8); }
+@media (min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .motion-practice-index { display: grid; grid-template-columns: minmax(0, 1fr) minmax(11rem, 25%); gap: 1.5rem; }
+  .motion-practice-index summary:hover { background-color: var(--sar-color-color-8); }
+  .motion-practice-preview {
+    display: block; position: sticky; top: 2rem; align-self: start; aspect-ratio: 6 / 5;
+    overflow: hidden; pointer-events: none; background: var(--sar-color-color-5);
+  }
+  .motion-practice-preview img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transition: opacity .2s var(--motion-ease);
+  }
+  .motion-practice-preview:not(:has(.is-current)) img:first-child,
+  .motion-practice-preview img.is-current { opacity: 1; }
+}
+
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .chambers-disclosure { interpolate-size: allow-keywords; }
+    .chambers-disclosure::details-content {
+      block-size: 0; opacity: 0; overflow: clip;
+      transition: block-size .25s var(--motion-ease), opacity .2s var(--motion-ease), content-visibility .25s allow-discrete;
+    }
+    .chambers-disclosure[open]::details-content { block-size: auto; opacity: 1; }
+  }
+}
+
+.motion-section-nav {
+  position: sticky; top: 0; z-index: 5; display: flex; justify-content: center; flex-wrap: wrap;
+  gap: .5rem 1.5rem; padding-inline: 1rem;
+  background: var(--sar-color-background); border-bottom: 1px solid var(--sar-color-color-8);
+}
+.motion-section-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.motion-section-nav a[aria-current], .motion-section-nav a:hover { text-decoration: underline; text-underline-offset: .25em; }
+#scope, #enquiries { scroll-margin-top: 4rem; }
+.motion-related-practice {
+  width: min(100% - 2.5rem, 76rem); margin: 0 auto 3rem;
+  padding: 1rem; border: 1px solid var(--sar-color-color-8);
+}
+.motion-related-practice summary, .motion-article-contents summary { cursor: pointer; min-height: 44px; padding-block: .5rem; }
+.motion-related-practice ul, .motion-article-contents ul { padding-inline-start: 1.25rem; list-style: disc; }
+.motion-related-practice a, .motion-article-contents a { text-decoration: underline; text-underline-offset: .2em; }
+.motion-article-contents { width: min(100% - 2.5rem, 72ch); margin: 1rem auto; }
+.motion-article-contents li { margin-block: .35rem; }
+
+@media (max-width: 767px) {
+  #hero .chambers-existing-menu { display: none; }
+  #hero header:not(.motion-menu-ready) .chambers-phone-menu { display: block; }
+}
+
+.appointment-page h1 { font-family: var(--sar-font-heading); }
+.appointment-page progress { display: block; appearance: none; border: 0; background: var(--sar-color-color-8); }
+.appointment-page progress[hidden] { display: none; }
+.appointment-page progress::-webkit-progress-bar { background: var(--sar-color-color-8); }
+.appointment-page progress::-webkit-progress-value { background: var(--sar-color-primary); }
+.appointment-page progress::-moz-progress-bar { background: var(--sar-color-primary); }
+@media (prefers-reduced-motion: no-preference) {
+  .appointment-page progress::-webkit-progress-value { transition: width .25s var(--motion-ease); }
+}
