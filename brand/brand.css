@@ -799,3 +799,11 @@ main > section h2 + p,
   display: inline-block;
   max-width: 100%;
 }
+
+.chambers-hero-logo-watermark {
+  align-self: center;
+  width: min(100%, 8rem);
+  margin-bottom: .4rem;
+  opacity: .3;
+  pointer-events: none;
+}
