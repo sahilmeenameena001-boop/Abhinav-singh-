@@ -206,7 +206,7 @@ header nav a.motion-nav-appointment {
   }
 
   .chambers-work-layout > div,
-  .chambers-speaking-layout > div:first-child,
+  .chambers-speaking-layout > .chambers-speaking-media,
   .chambers-team-figure {
     position: relative;
     min-width: 0;
@@ -232,7 +232,7 @@ header nav a.motion-nav-appointment {
     background: var(--sar-color-background);
   }
 
-  .chambers-speaking-layout > div:nth-child(2) {
+  .chambers-speaking-layout > div:last-child {
     justify-content: space-between;
   }
 }
@@ -268,7 +268,7 @@ header nav a.motion-nav-appointment {
 }
 
 @media (min-width: 1024px) {
-  main > section > div:has(> [data-motion-photo]) > div:first-child {
+  main > section .motion-service-photo-layout > .motion-photo-section-title + div {
     justify-content: space-between;
   }
 }
@@ -288,4 +288,16 @@ header nav a.motion-nav-appointment {
   }
   .motion-secondary-menu:not([open]) nav { display: none; }
   .motion-secondary-menu nav a { display: flex; align-items: center; min-height: 44px; }
+}
+
+
+.motion-photo-section-title { grid-column: 1 / -1; }
+.chambers-team-layout > .motion-photo-section-title { grid-row: 1; }
+.chambers-speaking-layout > .motion-photo-section-title { grid-row: 1; }
+.motion-service-photo-title h1 { margin-top: .65rem; }
+
+@media (min-width: 1024px) {
+  .motion-service-photo-layout { row-gap: clamp(1.25rem, 3vw, 2rem); }
+  .motion-service-photo-layout > [data-motion-photo] { height: auto; min-height: 14rem; }
+  .motion-service-photo-layout > [data-motion-photo] img { position: absolute; inset: 0; }
 }

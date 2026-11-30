@@ -13,26 +13,17 @@ function reveal(engine, targets, trigger) {
   });
 }
 
-function maskImage(engine, frame, { hero = false, parallax = false } = {}) {
-  const img = frame.querySelector("img");
-  if (!img) return;
-  const initialMask = frame.matches(".chambers-work-frame")
-    ? "inset(0 100% 0 0)"
-    : frame.matches(".chambers-portrait-frame")
-      ? "inset(0 50% 0 50%)"
-      : "inset(100% 0 0 0)";
-  const tween = engine.fromTo(frame, {clipPath: initialMask}, {
-    clipPath: "inset(0% 0 0 0)", duration: motionTokens.mask, ease: motionTokens.reveal,
-    clearProps: "clipPath",
-    ...(hero ? {paused: true} : {scrollTrigger: {trigger: frame, start: "top 90%", once: true}}),
+function revealPhoto(engine, frame, immediate = false) {
+  const photo = frame.querySelector("img");
+  if (!photo) return null;
+  return engine.from(photo, {
+    opacity: .32,
+    scale: 1.045,
+    duration: motionTokens.mask,
+    ease: motionTokens.reveal,
+    clearProps: "transform,opacity",
+    ...(immediate ? {} : {scrollTrigger: {trigger: frame, start: "top 88%", once: true}}),
   });
-  if (parallax) {
-    engine.fromTo(img, {scale: 1.12, yPercent: -5}, {
-      scale: 1.12, yPercent: 5, ease: "none",
-      scrollTrigger: {trigger: frame, start: "top bottom", end: "bottom top", scrub: .6},
-    });
-  }
-  return tween;
 }
 
 function installMotion() {
@@ -60,9 +51,8 @@ function installMotion() {
           timeline.from(hero.querySelector("h1 + p"), {y: 16, opacity: 0, duration: .48, clearProps: "transform,opacity"}, .26);
           if (art && getComputedStyle(art).display !== "none") {
             art.classList.add("motion-hero-managed");
-            const mask = maskImage(gsap, art, {hero: true});
-            if (mask) timeline.add(mask.play(), 0);
-            timeline.from(art.querySelector("img"), {scale: 1.06, duration: .8, clearProps: "transform"}, 0);
+            const photo = revealPhoto(gsap, art, true);
+            if (photo) timeline.add(photo, 0);
           }
         }
         timeline.eventCallback("onComplete", () => split.revert());
@@ -70,7 +60,7 @@ function installMotion() {
       }
       document.querySelectorAll(".chambers-work-frame, .chambers-portrait-frame, .chambers-speaking-frame, [data-motion-photo]").forEach(frame => {
         if (frame.getBoundingClientRect().top < innerHeight * .75) return;
-        maskImage(gsap, frame, {parallax: conditions.desktop && frame.matches(".chambers-work-frame")});
+        revealPhoto(gsap, frame);
       });
       document.querySelectorAll("main > section, main > footer, .chambers-detail-main").forEach(group => {
         if (group.id === "hero") return;

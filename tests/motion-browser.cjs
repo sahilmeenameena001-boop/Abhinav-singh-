@@ -52,12 +52,14 @@ async function run() {
           const pairs = [
             [".chambers-work-layout > p", ".chambers-work-frame"],
             [".chambers-team-copy", ".chambers-portrait-frame"],
-            [".chambers-speaking-layout > div:nth-child(2)", ".chambers-speaking-frame"],
+            [".chambers-speaking-layout > div:last-child", ".chambers-speaking-frame"],
           ];
           return pairs.map(([copy, photo]) => {
             const a = document.querySelector(copy).getBoundingClientRect();
             const b = document.querySelector(photo).getBoundingClientRect();
-            return [Math.abs(a.top - b.top), Math.abs(a.bottom - b.bottom)];
+            const section = document.querySelector(photo).closest("section");
+            const heading = section.querySelector("h2").getBoundingClientRect();
+            return [Math.abs(a.top - b.top), Math.abs(a.bottom - b.bottom), heading.bottom <= b.top ? 0 : heading.bottom - b.top];
           });
         });
         for (const pair of geometry) assert.ok(pair.every(delta => delta < 2), JSON.stringify(geometry));

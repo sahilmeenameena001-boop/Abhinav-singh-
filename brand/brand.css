@@ -248,7 +248,7 @@ SOFTWARE.
     width: 75%;
   }
 
-  .chambers-speaking-layout > div:first-child {
+  .chambers-speaking-layout > .chambers-speaking-media {
     order: 1;
   }
 
