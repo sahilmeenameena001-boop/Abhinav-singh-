@@ -1,8 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "buildCommand": "",
-  "installCommand": "",
-  "outputDirectory": ".",
-  "trailingSlash": true
+  "framework": "vite",
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/appointment/", "destination": "/contact/", "permanent": true },
+    { "source": "/blog/", "destination": "/insights/", "permanent": true },
+    { "source": "/blog/the-security-cheque-trap/", "destination": "/insights/the-security-cheque-trap/", "permanent": true },
+    { "source": "/blog/:slug*/", "destination": "/insights/", "permanent": true },
+    { "source": "/services/litigation-dispute-resolution/", "destination": "/practice-areas/commercial-litigation-recovery/", "permanent": true },
+    { "source": "/services/:slug*/", "destination": "/practice-areas/", "permanent": true }
+  ],
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
 }

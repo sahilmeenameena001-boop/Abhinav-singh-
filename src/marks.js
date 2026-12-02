@@ -1,0 +1,6 @@
+// Chambers temple mark, traced from the chambers logo into the 52x48 box it shares with SCALES for MorphSVG.
+// The second subpath is the shield cut-out (wound in reverse so it cuts out under nonzero fill).
+export const TEMPLE = 'M2.54 11.14 L25.9 0 L49.56 11.14 L49.56 14.78 L32.11 14.78 L32.11 16.07 L28.37 19.61 L30.14 38.44 L21.66 38.44 L23.44 19.61 L19.69 16.07 L19.69 14.78 L2.54 14.78 Z M21.86 9.56 L21.86 15.47 L26 18.83 L30.14 15.47 L30.14 9.56 Z M8.46 16.95 L13.58 16.95 L15.16 38.44 L6.68 38.44 Z M38.42 16.95 L43.54 16.95 L45.12 38.44 L36.84 38.44 Z M3.53 40.41 L48.47 40.41 L48.47 44.65 L3.53 44.65 Z M1.46 45.83 L50.54 45.83 L50.54 48 L1.46 48 Z';
+
+// Scales of justice, same 52x48 box.
+export const SCALES = 'M24.6 7 H27.4 V38 H24.6 Z M26 1 A2.6 2.6 0 1 1 25.99 1 Z M5 10 H47 V12.6 H5 Z M10.2 12.6 H12 L19.8 26 H18 Z M10.2 12.6 H12 L4.2 26 H2.4 Z M40 12.6 H41.8 L49.6 26 H47.8 Z M40 12.6 H41.8 L34 26 H32.2 Z M1.5 26 H20.5 A9.5 6 0 0 1 1.5 26 Z M31.5 26 H50.5 A9.5 6 0 0 1 31.5 26 Z M15 38 H37 L40 43 H12 Z';
