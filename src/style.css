@@ -353,24 +353,27 @@ html.menu-open .site-header { background: transparent; box-shadow: none; backdro
 
 /* ---------------- Gallery (horizontal pin) ---------------- */
 .gallery { background: var(--paper); overflow: hidden; }
-.gallery-pin { padding: clamp(5rem, 9vw, 8rem) 0 3rem; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
-.gallery-head { margin-bottom: 3rem; }
-.gallery-track { display: flex; gap: clamp(1.2rem, 2.5vw, 2.5rem); padding-left: var(--pad); padding-right: 30vw; width: max-content; align-items: flex-end; }
-.gallery-item { margin: 0; width: clamp(17rem, 30vw, 28rem); flex: none; }
-.gallery-item:nth-child(odd) { width: clamp(19rem, 36vw, 34rem); }
-.gallery-item:nth-child(2) { margin-bottom: 4rem; }
-.gallery-item:nth-child(4) { margin-bottom: 2.5rem; }
-.gallery-item > img { width: 100%; aspect-ratio: 4 / 4.4; object-fit: cover; filter: grayscale(1); transition: filter 0.8s var(--ease); }
+/* The pinned panel is exactly one screen tall, so heading + photos + captions always fit. */
+.gallery-pin { height: 100svh; min-height: 34rem; padding: clamp(5.5rem, 11vh, 7rem) 0 clamp(1.5rem, 4vh, 2.5rem); display: flex; flex-direction: column; box-sizing: border-box; }
+.gallery-head { margin-bottom: clamp(1.2rem, 3vh, 2.5rem); }
+.gallery-head .eyebrow { margin-bottom: 1rem; }
+.gallery-head .section-title { font-size: clamp(2.2rem, 4.4vw, 4.2rem); }
+.gallery-track { flex: 1; min-height: 0; display: flex; gap: clamp(1.2rem, 2.5vw, 2.5rem); padding-left: var(--pad); padding-right: 12vw; width: max-content; align-items: center; }
+.gallery-item { margin: 0; flex: none; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+.gallery-item > img { height: calc(100% - 2.6rem); max-height: 34rem; width: auto; aspect-ratio: 4 / 4.4; object-fit: cover; filter: grayscale(1); transition: filter 0.8s var(--ease); }
 .gallery-item:nth-child(odd) > img { aspect-ratio: 16 / 11; }
+.gallery-item:nth-child(even) { padding-top: 3rem; }
 .gallery-item:hover > img { filter: grayscale(0); }
-.gallery-item { overflow: hidden; }
-.gallery-item figcaption { display: flex; gap: 1rem; padding-top: 1rem; font: 400 1.15rem/1.2 var(--serif); color: var(--ink-deep); }
+.gallery-item .img-wrap { overflow: hidden; }
+.gallery-item figcaption { display: flex; gap: 1rem; padding-top: 0.9rem; font: 400 1.15rem/1.2 var(--serif); color: var(--ink-deep); }
 .gallery-item figcaption span { font: 500 0.75rem/1.6 var(--sans); color: var(--gold-deep); }
-.gallery-bar { margin: 3rem var(--pad) 0; height: 1px; background: var(--line); max-width: 84rem; }
+.gallery-bar { margin: 1.2rem var(--pad) 0; height: 1px; background: var(--line); max-width: 84rem; }
 .gallery-bar span { display: block; height: 100%; background: var(--gold-deep); transform: scaleX(0); transform-origin: left; }
 @media (max-width: 899px) {
-  .gallery-track { width: auto; overflow-x: auto; padding-right: var(--pad); scroll-snap-type: x mandatory; }
-  .gallery-item { scroll-snap-align: start; width: 78vw !important; margin-bottom: 0 !important; }
+  .gallery-pin { height: auto; min-height: 0; padding: 5rem 0 3rem; }
+  .gallery-track { width: auto; overflow-x: auto; padding-right: var(--pad); scroll-snap-type: x mandatory; align-items: flex-start; }
+  .gallery-item { scroll-snap-align: start; width: 78vw; height: auto; padding-top: 0 !important; }
+  .gallery-item > img { width: 100%; height: auto; max-height: none; }
   .gallery-bar { display: none; }
 }
 

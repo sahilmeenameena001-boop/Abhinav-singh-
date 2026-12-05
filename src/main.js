@@ -494,10 +494,11 @@ function gallery() {
       scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + dist(), pin: '.gallery-pin', scrub: 0.8, invalidateOnRefresh: true },
     });
     gsap.fromTo('[data-gallery-bar]', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + dist(), scrub: true } });
-    $$('.gallery-item', track).forEach((item) => {
-      const im = $('img', item);
-      gsap.fromTo(im, { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: item, containerAnimation: tween, start: 'left right', end: 'center center', scrub: true } });
-      gsap.from(item, { clipPath: 'inset(0 0 0 100%)', ease: 'none', scrollTrigger: { trigger: item, containerAnimation: tween, start: 'left 100%', end: 'left 65%', scrub: true } });
+    // Photos rise in as the section arrives, then drift with a light parallax while the track moves.
+    const items = $$('.gallery-item', track);
+    gsap.from(items, { y: 80, autoAlpha: 0, duration: 1.2, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: sec, start: 'top 75%', once: true } });
+    items.forEach((item, i) => {
+      gsap.fromTo($('img', item), { yPercent: i % 2 ? 3 : -3 }, { yPercent: i % 2 ? -3 : 3, ease: 'none', scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + dist(), scrub: true } });
     });
   });
 }
