@@ -174,6 +174,7 @@ ${disclaimerModal()}
 
 const pageHero = ({ kicker, title, lead, image, alt, crumbs = [] }) => `
 <section class="page-hero">
+  <canvas class="hero-dust" data-dust aria-hidden="true"></canvas>
   <div class="container page-hero-grid">
     <div class="page-hero-copy">
       <nav class="crumbs" aria-label="Breadcrumb" data-hero-item><a href="/">Home</a>${crumbs.map((c) => `<span>/</span>${c.href ? `<a href="${c.href}">${c.label}</a>` : `<span aria-current="page">${c.label}</span>`}`).join('')}</nav>
@@ -196,65 +197,81 @@ const home = page({
   description: 'Chambers of Abhinav Singh, Advocate-on-Record of the Supreme Court of India. Constitutional, civil, criminal, commercial and arbitration litigation in New Delhi since 2009.',
   body: `
 <section class="hero" data-hero>
+  <canvas class="hero-dust" data-dust aria-hidden="true"></canvas>
+  <div class="hero-glow" aria-hidden="true"></div>
   <svg class="hero-watermark" viewBox="-1 -1 54 50" aria-hidden="true"><path data-draw d="${TEMPLE}"/></svg>
   <div class="container hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow" data-hero-item><span class="eyebrow-rule"></span>Advocate-on-Record · Supreme Court of India</p>
-      <h1 class="hero-title" data-hero-title>Considered advocacy before India’s <em>highest</em> courts.</h1>
-      <p class="hero-lead" data-hero-item>Over fifteen years of constitutional, civil, criminal and commercial litigation, with a professional history of representing governments, statutory authorities, businesses and individuals.</p>
+      <p class="eyebrow eyebrow-light" data-hero-item><span class="eyebrow-rule"></span>Chambers of Abhinav Singh</p>
+      <h1 class="hero-title" data-hero-title>Over fifteen years in <em>law, litigation</em> &amp; institutional representation.</h1>
+      <p class="hero-lead" data-hero-item>Led by an Advocate-on-Record of the Supreme Court of India, the practice encompasses constitutional, civil, criminal and commercial litigation, representing governments, statutory authorities, public institutions, businesses and individuals.</p>
       <div class="hero-actions" data-hero-item>
-        ${btn('/contact/', 'Schedule a consultation')}
-        <a class="link-line" href="/practice-areas/"><span>Explore the practice</span>${arrow}</a>
+        ${btn('/contact/', 'Schedule an appointment', 'btn-gold')}
+        <a class="link-line light" href="/practice-areas/"><span>Explore the practice</span>${arrow}</a>
       </div>
-      <ul class="hero-values" data-hero-item>${values.map((v) => `<li>${v}</li>`).join('')}</ul>
     </div>
-    <div class="hero-media">
-      <figure class="hero-portrait" data-hero-portrait>
-        ${img('portrait-railing', 'Abhinav Singh, Advocate', { sizes: '(min-width: 900px) 38vw, 90vw', eager: true })}
-      </figure>
-      <span class="hero-frame" aria-hidden="true"></span>
-      <div class="seal" data-seal aria-hidden="true">
-        <svg class="seal-ring" viewBox="0 0 200 200"><defs><path id="seal-circle" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0"/></defs>
-          <text><textPath href="#seal-circle">Chambers of Abhinav Singh · Since ${site.since} · New Delhi · </textPath></text></svg>
-        <span class="seal-mark" data-logo>${mark()}</span>
+    <div class="hero-art" data-hero-art>
+      <div class="hero-ring" aria-hidden="true">
+        <svg viewBox="0 0 400 400"><defs><path id="ring-path" d="M200 200 m-178 0 a178 178 0 1 1 356 0 a178 178 0 1 1 -356 0"/></defs>
+          <circle cx="200" cy="200" r="196" class="ring-line"/><circle cx="200" cy="200" r="160" class="ring-line ring-dash"/>
+          <text><textPath href="#ring-path">Integrity · Independence · Diligence · Since ${site.since} · New Delhi · </textPath></text></svg>
       </div>
-      <p class="hero-caption" data-hero-item><span>Abhinav Singh</span>Advocate-on-Record, Supreme Court of India</p>
+      <img class="hero-statue" data-statue src="/images/lady-justice-lg.webp" srcset="/images/lady-justice-sm.webp 480w, /images/lady-justice-lg.webp 736w" sizes="(min-width: 900px) 34vw, 80vw" alt="" fetchpriority="high">
+      <ul class="hero-pills" aria-label="Values">${values.map((v, i) => `<li class="pill-${i}">${v}</li>`).join('')}</ul>
     </div>
   </div>
-  <a class="scroll-cue" href="#statement" aria-label="Scroll to content"><span></span></a>
+  <div class="hero-facts container" data-hero-item>
+    <div><strong>Advocate-on-Record</strong><span>Supreme Court of India</span></div>
+    <div><strong>Panel Counsel</strong><span>Government of India</span></div>
+    <div><strong>Since ${site.since}</strong><span>New Delhi</span></div>
+  </div>
+  <a class="scroll-cue" href="#intro" aria-label="Scroll to content"><span></span></a>
 </section>
 
-<section class="marquee" aria-label="Forums">
-  <div class="marquee-track" data-marquee>${[...courts, ...courts].map((c) => `<span>${c}</span>${mark('marquee-mark')}`).join('')}</div>
+<section class="marquee" aria-label="Practice and forums">
+  <div class="marquee-row"><div class="marquee-track" data-marquee>${[...practices, ...practices].map((p) => `<span>${p.title}</span>${mark('marquee-mark')}`).join('')}</div></div>
+  <div class="marquee-row marquee-outline"><div class="marquee-track" data-marquee data-reverse>${[...courts, ...courts].map((c) => `<span>${c}</span><i>✦</i>`).join('')}</div></div>
 </section>
 
-<section class="statement" id="statement">
+<section class="intro" id="intro">
+  <div class="container intro-grid">
+    <div class="intro-copy">
+      ${eyebrow('The Chambers')}
+      <h2 class="intro-title" data-split>Legal acumen.<br><em>Institutional experience.</em><br>Distinguished advocacy.</h2>
+      <p data-reveal>For over fifteen years, the Chambers has represented individuals, businesses and public institutions before the Supreme Court of India, the High Court of Delhi and Delhi’s district courts.</p>
+      <p data-reveal>Our work spans constitutional, civil, criminal and commercial disputes. We begin by understanding what is at stake, then bring independent judgment and clear advice to the questions that matter.</p>
+    </div>
+    <div class="intro-media">
+      <figure data-img-reveal class="intro-photo">${img('at-work', 'Abhinav Singh at work in chambers', { sizes: '(min-width: 900px) 45vw, 100vw' })}</figure>
+      <div class="intro-badge" data-badge>${mark()}<p><strong>Advocate-on-Record</strong>Supreme Court of India</p></div>
+    </div>
+  </div>
   <div class="container">
-    ${eyebrow('The Chambers')}
-    <p class="statement-text" data-words>${statementWords}</p>
     <div class="stats">${stats.map((s) => `<div class="stat" data-reveal><p class="stat-n"><span data-count="${s.n}"${s.plain ? ' data-plain' : ''}>${s.n}</span>${s.suffix || ''}</p><p class="stat-l">${s.label}</p></div>`).join('')}</div>
   </div>
 </section>
 
-<section class="practice-list-section">
+<section class="practice-grid-section">
+  <svg class="section-watermark" viewBox="-1 -1 54 50" aria-hidden="true"><path d="${TEMPLE}"/></svg>
   <div class="container">
     <div class="section-head">
-      <div>${eyebrow('Practice areas')}<h2 class="section-title" data-split>The breadth of<br><em>integrated advocacy</em></h2></div>
-      <p class="section-intro" data-reveal>A multidisciplinary litigation practice across commercial, civil, criminal, constitutional, arbitral and appellate work.</p>
+      <div><p class="eyebrow eyebrow-light" data-reveal><span class="eyebrow-rule"></span>Practice areas</p><h2 class="section-title light" data-split>The power of<br><em>integrated advocacy</em></h2></div>
+      <p class="section-intro light" data-reveal>A multidisciplinary litigation practice across commercial, civil, criminal, constitutional, arbitral and appellate work.</p>
     </div>
-    <ol class="practice-rows" data-practice-rows>
+    <div class="pgrid" data-pgrid>
       ${practices.map((p) => `
-      <li class="practice-row" data-image="${p.image}">
-        <a href="/practice-areas/${p.slug}/">
-          <span class="pr-no">${p.no}</span>
-          <span class="pr-title">${p.title}</span>
-          <span class="pr-short">${p.short}</span>
-          <span class="pr-arrow">${arrow}</span>
-        </a>
-      </li>`).join('')}
-    </ol>
+      <a class="pg-card" href="/practice-areas/${p.slug}/" data-tilt>
+        <span class="pg-line"></span>
+        <span class="pg-no">${p.no}</span>
+        <h3>${p.title}</h3>
+        <p>${p.short}</p>
+        <ul>${p.points.slice(0, 3).map((pt) => `<li>${pt}</li>`).join('')}</ul>
+        <span class="link-line light"><span>Explore</span>${arrow}</span>
+        ${mark('pg-mark')}
+      </a>`).join('')}
+    </div>
+    <div class="statement"><p class="statement-text" data-words>${statementWords}</p></div>
   </div>
-  <div class="hover-preview" data-hover-preview aria-hidden="true">${[...new Set(practices.map((p) => p.image))].map((im) => `<img data-name="${im}" src="/images/${im}-sm.webp" alt="" loading="lazy">`).join('')}</div>
 </section>
 
 <section class="counsel" data-counsel>
@@ -312,10 +329,10 @@ const home = page({
   </div>
 </section>
 
-<section class="approach">
+<section class="approach approach-dark">
   <div class="container">
     <div class="section-head">
-      <div>${eyebrow('How we work')}<h2 class="section-title" data-split>A disciplined approach<br><em>to every brief.</em></h2></div>
+      <div><p class="eyebrow eyebrow-light" data-reveal><span class="eyebrow-rule"></span>How we work</p><h2 class="section-title light" data-split>A disciplined approach<br><em>to every brief.</em></h2></div>
     </div>
     <ol class="process" data-process>
       <span class="process-line" data-process-line></span>
@@ -546,7 +563,7 @@ const articlePage = page({
   title: `The “Security Cheque” Trap | ${site.firm}`,
   description: 'Why a blank, signed security cheque can lead to liability under Section 138 of the Negotiable Instruments Act.',
   body: `
-<section class="article-hero">
+<section class="article-hero page-hero">
   <div class="container narrow">
     <nav class="crumbs" aria-label="Breadcrumb" data-hero-item><a href="/">Home</a><span>/</span><a href="/insights/">Insights</a><span>/</span><span aria-current="page">Article</span></nav>
     <p class="eyebrow" data-hero-item><span class="eyebrow-rule"></span>Negotiable Instruments Act</p>
@@ -625,7 +642,7 @@ const notFound = page({
   title: `Page not found | ${site.firm}`,
   description: 'Page not found.',
   body: `
-<section class="not-found">
+<section class="not-found page-hero">
   <div class="container">
     ${mark('nf-mark')}
     <h1 class="page-title" data-hero-title>This page could not be <em>found.</em></h1>

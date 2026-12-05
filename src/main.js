@@ -234,7 +234,7 @@ function disclaimer() {
 /* ---------------- Hero intros ---------------- */
 function heroIntro() {
   const title = $('[data-hero-title]');
-  gsap.set('[data-hero-title], [data-hero-item], [data-hero-portrait], [data-seal], [data-hero-media]', { visibility: 'visible' });
+  gsap.set('[data-hero-title], [data-hero-item], [data-hero-art], [data-hero-media]', { visibility: 'visible' });
   if (!title) return;
   const split = SplitText.create(title, { type: 'words,chars', mask: 'words', wordsClass: 'word' });
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
@@ -242,18 +242,32 @@ function heroIntro() {
     .from('[data-hero-item]', { y: 30, autoAlpha: 0, duration: 1, stagger: 0.09 }, 0.35)
     .from('.eyebrow-rule', { scaleX: 0, duration: 1.2 }, 0.3);
 
-  const portrait = $('[data-hero-portrait]');
-  if (portrait) {
-    tl.from(portrait, { clipPath: 'inset(100% 0 0 0)', duration: 1.5, ease: 'expo.inOut' }, 0)
-      .from($('img', portrait), { scale: 1.4, duration: 2 }, 0.1)
-      .from('.hero-frame', { clipPath: 'inset(0 100% 100% 0)', duration: 1.6, ease: 'expo.inOut' }, 0.6)
-      .from('[data-seal]', { scale: 0, rotate: -120, duration: 1.4, ease: 'back.out(1.6)' }, 1.0);
-    gsap.to('.seal-ring', { rotate: 360, duration: 26, repeat: -1, ease: 'none' });
-    gsap.to($('img', portrait), { yPercent: -10, ease: 'none', scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero-copy', { yPercent: 18, autoAlpha: 0.2, ease: 'none', scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true } });
-    const draw = $('[data-draw]');
-    gsap.fromTo(draw, { drawSVG: '0%' }, { drawSVG: '100%', duration: 3.4, ease: 'power2.inOut', delay: 0.4 });
-    gsap.to('.hero-watermark', { yPercent: 20, rotate: -4, ease: 'none', scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true } });
+  const art = $('[data-hero-art]');
+  if (art) {
+    const statue = $('[data-statue]', art);
+    tl.from(statue, { yPercent: 35, autoAlpha: 0, scale: 0.9, duration: 2, ease: 'expo.out' }, 0.1)
+      .from('.hero-ring', { scale: 0.4, autoAlpha: 0, rotate: -90, duration: 2, ease: 'expo.out' }, 0.2)
+      .from('.hero-ring .ring-line', { drawSVG: '0%', duration: 2, ease: 'power2.inOut', stagger: 0.2 }, 0.3)
+      .from('.hero-pills li', { x: -40, autoAlpha: 0, duration: 1, stagger: 0.14, ease: 'back.out(1.6)' }, 1.1)
+      .from('.hero-glow', { scale: 0.3, autoAlpha: 0, duration: 2.4 }, 0);
+    gsap.to('.hero-ring svg', { rotate: 360, duration: 60, repeat: -1, ease: 'none' });
+    gsap.to(statue, { y: -14, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    $$('.hero-pills li').forEach((li, i) => gsap.to(li, { y: i % 2 ? 8 : -8, duration: 2.6 + i * 0.4, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+    if (finePointer) {
+      // Layers drift against the pointer for depth (on wrappers, so they don't fight the float tweens).
+      const layers = [
+        ['.hero-art', 18], ['.hero-ring', -14], ['.hero-glow', -30], ['.hero-watermark', 12],
+      ].map(([el, d]) => ({ x: gsap.quickTo(el, 'x', { duration: 1.2, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: 1.2, ease: 'power3' }), d }));
+      $('[data-hero]').addEventListener('mousemove', (e) => {
+        const nx = e.clientX / innerWidth - 0.5;
+        const ny = e.clientY / innerHeight - 0.5;
+        layers.forEach((l) => { l.x(nx * l.d); l.y(ny * l.d * 0.6); });
+      });
+    }
+    const hero = { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true };
+    gsap.to(statue, { scale: 1.08, ease: 'none', scrollTrigger: hero });
+    gsap.to('.hero-copy', { yPercent: 22, autoAlpha: 0, ease: 'none', scrollTrigger: hero });
+    gsap.fromTo('[data-draw]', { drawSVG: '0%' }, { drawSVG: '100%', duration: 3.6, ease: 'power2.inOut', delay: 0.3 });
   }
 
   const media = $('[data-hero-media]');
@@ -350,20 +364,77 @@ function reveals() {
 }
 
 function marquee() {
-  const track = $('[data-marquee]');
-  if (!track) return;
-  const loop = gsap.to(track, { xPercent: -50, duration: 45, ease: 'none', repeat: -1 });
-  gsap.to($$('.marquee-mark .mark-path', track), { morphSVG: SCALES, duration: 1.4, ease: 'power2.inOut', repeat: -1, yoyo: true, repeatDelay: 1.6 });
+  const tracks = $$('[data-marquee]');
+  if (!tracks.length) return;
+  const loops = tracks.map((t) => {
+    const rev = t.dataset.reverse !== undefined;
+    return gsap.fromTo(t, { xPercent: rev ? -50 : 0 }, { xPercent: rev ? 0 : -50, duration: 50, ease: 'none', repeat: -1 });
+  });
+  gsap.to($$('.marquee-mark .mark-path'), { morphSVG: SCALES, duration: 1.4, ease: 'power2.inOut', repeat: -1, yoyo: true, repeatDelay: 1.6 });
   ScrollTrigger.create({
     start: 0,
     end: 'max',
     onUpdate: (self) => {
       const dir = self.direction;
       const boost = gsap.utils.clamp(1, 5, Math.abs(self.getVelocity()) / 300);
-      gsap.to(loop, { timeScale: dir * boost, duration: 0.2, overwrite: true });
-      gsap.to(loop, { timeScale: dir, duration: 1.2, delay: 0.2 });
+      loops.forEach((tw) => {
+        gsap.to(tw, { timeScale: dir * boost, duration: 0.2, overwrite: true });
+        gsap.to(tw, { timeScale: dir, duration: 1.2, delay: 0.2 });
+      });
     },
   });
+}
+
+// Gold dust drifting through the light of the hero.
+function dust() {
+  $$('[data-dust]').forEach((canvas) => {
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    let w, h, parts;
+    const size = () => {
+      w = canvas.width = canvas.offsetWidth * dpr;
+      h = canvas.height = canvas.offsetHeight * dpr;
+      const n = Math.round(Math.min(70, (w * h) / (dpr * dpr * 16000)));
+      parts = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (Math.random() * 1.6 + 0.4) * dpr, v: (Math.random() * 0.25 + 0.06) * dpr, s: Math.random() * Math.PI * 2, a: Math.random() * 0.5 + 0.15 }));
+    };
+    size();
+    addEventListener('resize', size);
+    let visible = true;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
+    gsap.ticker.add((t) => {
+      if (!visible) return;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#d8c08e';
+      for (const p of parts) {
+        p.y -= p.v;
+        p.x += Math.sin(t * 0.6 + p.s) * 0.25 * dpr;
+        if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; }
+        ctx.globalAlpha = p.a * (0.6 + 0.4 * Math.sin(t * 1.5 + p.s));
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+  });
+}
+
+function practiceGrid() {
+  const grid = $('[data-pgrid]');
+  if (!grid) return;
+  const cards = $$('.pg-card', grid);
+  gsap.from(cards, {
+    rotateX: -35, y: 90, autoAlpha: 0, transformOrigin: '50% 0%', duration: 1.3, ease: 'expo.out', stagger: 0.1,
+    scrollTrigger: { trigger: grid, start: 'top 82%', once: true },
+  });
+  gsap.from($$('.pg-no', grid), { yPercent: 60, autoAlpha: 0, duration: 1.2, stagger: 0.1, delay: 0.2, ease: 'expo.out', scrollTrigger: { trigger: grid, start: 'top 82%', once: true } });
+  gsap.fromTo('.section-watermark', { rotate: -10 }, { rotate: 10, ease: 'none', scrollTrigger: { trigger: '.practice-grid-section', start: 'top bottom', end: 'bottom top', scrub: true } });
+}
+
+function introBadge() {
+  const b = $('[data-badge]');
+  if (!b) return;
+  gsap.from(b, { x: -60, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: b, start: 'top 95%', once: true } });
+  gsap.from($('.mark-path', b), { morphSVG: SCALES, duration: 1.4, ease: 'power3.inOut', scrollTrigger: { trigger: b, start: 'top 95%', once: true } });
 }
 
 function practicePreview() {
@@ -578,7 +649,7 @@ async function boot() {
   if (reduced) {
     $$('[data-loader]').forEach((l) => l.remove());
     html.classList.remove('first-visit', 'transitioning');
-    gsap.set('[data-hero-title], [data-hero-item], [data-hero-portrait], [data-seal], [data-hero-media]', { visibility: 'visible' });
+    gsap.set('[data-hero-title], [data-hero-item], [data-hero-art], [data-hero-media]', { visibility: 'visible' });
     disclaimer();
     return;
   }
@@ -589,6 +660,9 @@ async function boot() {
   headings();
   reveals();
   marquee();
+  dust();
+  practiceGrid();
+  introBadge();
   practicePreview();
   counselStack();
   toc();
