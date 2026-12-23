@@ -667,16 +667,21 @@ function blogs() {
   let step = 0;
   let loop = false;
   let x = 0;
+  let mid = 0; // index (within the visible set) of the card nearest the middle of the screen
+  // Offset that puts card i exactly in the middle of the rail.
+  const centreX = (i) => rail.clientWidth / 2 - (step - parseFloat(getComputedStyle(shown[0]).marginRight)) / 2 - i * step;
   const wrapX = (v) => (loop ? gsap.utils.wrap(-setW, 0, v) : gsap.utils.clamp(Math.min(0, rail.clientWidth - setW), 0, v));
   const render = () => {
     x = wrapX(x);
     gsap.set(track, { x });
     const n = shown.length;
-    const i = step ? Math.round(-x / step) % Math.max(n, 1) : 0;
-    cur.textContent = pad(Math.min(n, i + 1));
+    if (!n || !step) return;
+    // The counter names the card in the middle of the screen.
+    mid = loop ? gsap.utils.wrap(0, n, Math.round((centreX(0) - x) / step)) : gsap.utils.clamp(0, n - 1, Math.round((centreX(0) - x) / step));
+    cur.textContent = pad(mid + 1);
     total.textContent = pad(n);
-    // The bar follows the counter: how far through the set the first card on screen is.
-    bar.style.transform = `scaleX(${n ? Math.min(n, i + 1) / n : 0})`;
+    // The bar follows the counter: how far through the set the middle card is.
+    bar.style.transform = `scaleX(${(mid + 1) / n})`;
   };
   function layout() {
     $$('.is-clone', track).forEach((c) => c.remove());
@@ -696,6 +701,8 @@ function blogs() {
       });
       fitEmbeds();
     }
+    // Keep the same card in the middle (card 1 on first load and after a filter).
+    x = loop ? centreX(mid) : 0;
     render();
   }
 
@@ -721,7 +728,8 @@ function blogs() {
   const go = (dir) => {
     if (!step) return;
     const o = { v: x };
-    const target = Math.round(x / step) * step - dir * step;
+    // Snap so the next (or previous) card lands exactly in the middle.
+    const target = centreX(0) - (Math.round((centreX(0) - x) / step) + dir) * step;
     nudge?.kill();
     nudge = gsap.to(o, { v: target, duration: reduced ? 0 : 0.7, ease: 'power3.inOut', onUpdate: () => { x = o.v; render(); }, onComplete: () => (nudge = null) });
   };
@@ -828,7 +836,7 @@ function blogs() {
       const apply = () => {
         cards.forEach((c) => (c.style.display = k === 'all' || c.dataset.kind === k ? '' : 'none'));
         shown = cards.filter((c) => c.style.display !== 'none');
-        x = 0;
+        mid = 0;
         layout();
         if (!reduced) gsap.fromTo($$('[data-blog-card]', track), { xPercent: 30, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 0.8, stagger: 0.04, ease: 'expo.out', clearProps: 'transform' });
       };
