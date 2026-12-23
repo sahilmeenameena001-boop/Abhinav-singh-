@@ -645,3 +645,99 @@ html:not(.js) .acc-body { height: auto; }
 }
 
 .faq-page { padding-top: 0; }
+
+/* ---------------- Blogs: Instagram rail (moves on its own, left to right) ---------------- */
+.page-blogs .page-hero .eyebrow { font-size: clamp(0.95rem, 1.3vw, 1.15rem); gap: 1.1rem; }
+.page-blogs .page-hero .eyebrow-rule { width: 3.4rem; }
+.blogs { padding-bottom: var(--section); }
+.blogs .section-head { margin-bottom: clamp(2rem, 4vw, 3.2rem); }
+.blog-controls { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; }
+.blog-chips { display: flex; gap: 0.5rem; }
+.blog-chip {
+  font: 500 0.8rem/1 var(--sans); letter-spacing: 0.04em; color: var(--ink-deep);
+  border: 1px solid var(--line); border-radius: 999px; padding: 0.7rem 1rem;
+  transition: background 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease);
+}
+.blog-chip sup { font-size: 0.62rem; margin-left: 0.25rem; color: var(--gold-deep); transition: color 0.4s; }
+.blog-chip:hover { border-color: var(--gold); }
+.blog-chip.is-on { background: var(--ink-deep); color: var(--ivory); border-color: var(--ink-deep); }
+.blog-chip.is-on sup { color: var(--gold); }
+.blog-nav { display: flex; align-items: center; gap: 0.6rem; }
+.blog-count { font: 400 1.05rem/1 var(--serif); color: var(--muted); margin-right: 0.5rem; min-width: 4rem; }
+.blog-count b { font-weight: 400; color: var(--ink-deep); font-size: 1.5rem; }
+.blog-arrow {
+  width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--line); color: var(--ink-deep);
+  transition: background 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease), transform 0.4s var(--ease);
+}
+.blog-arrow .ico-arrow { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.blog-arrow[data-blog-prev] .ico-arrow { transform: rotate(180deg); }
+.blog-arrow:hover { background: var(--ink-deep); border-color: var(--ink-deep); color: var(--gold); transform: scale(1.06); }
+.blogs.is-static .blog-nav, .blogs.is-static .blog-bar { visibility: hidden; }
+
+/* Full-bleed row; JS moves the track and loops it, so the row never runs out. */
+.blog-rail { overflow: hidden; touch-action: pan-y; user-select: none; cursor: grab; }
+.blog-rail.is-dragging { cursor: grabbing; }
+.blogs.is-static .blog-track { padding-left: max(var(--pad), calc((100vw - 84rem) / 2 + var(--pad))); }
+/* Vertical padding leaves room for the hover lift and its shadow. */
+.blog-track { display: flex; align-items: flex-start; width: max-content; padding: 1.6rem 0 3.4rem; will-change: transform; }
+.blog-card {
+  position: relative; flex: none; width: 18.5rem; margin-right: 1.4rem;
+  display: flex; flex-direction: column; gap: 0.7rem; padding: 0.7rem 0.7rem 0.8rem;
+  background: #fbfaf6; border: 1px solid var(--line); outline: none;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.55s var(--ease), opacity 0.5s var(--ease), filter 0.5s var(--ease);
+}
+.blog-card::before { content: ''; position: absolute; inset: -1px; pointer-events: none; border: 1px solid var(--gold); opacity: 0; transition: opacity 0.5s var(--ease); }
+.blog-card:focus-visible::before, .blog-card.is-source::before { opacity: 1; }
+@media (hover: hover) {
+  .blog-card:hover { transform: translateY(-12px) scale(1.05); box-shadow: 0 40px 80px rgba(17, 28, 47, 0.18); z-index: 2; }
+  .blog-card:hover::before { opacity: 1; }
+  .blog-track:hover .blog-card:not(:hover) { opacity: 0.6; filter: grayscale(0.7); transform: scale(0.97); }
+}
+.blog-card.is-source { opacity: 0.25 !important; }
+.blog-card-top { display: flex; justify-content: space-between; align-items: center; padding: 0.15rem 0.15rem 0; }
+.blog-n { font: 400 1.05rem/1 var(--serif); color: var(--gold-deep); }
+.blog-kind { font: 600 0.6rem/1 var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.6rem; }
+.blog-card[data-kind='reel'] .blog-kind, .blog-pop-card .blog-kind:not(:empty) { color: var(--gold); background: var(--ink-deep); border-color: var(--ink-deep); }
+
+/* Fixed window onto the embed (rendered 326px wide): the 54px header plus the image, no
+   caption. Rail cards crop to a square image; the popped card shows the full 4:5 image. */
+.blog-embed { --h: 380; position: relative; aspect-ratio: 326 / var(--h); overflow: hidden; background: var(--paper); }
+.blog-pop-card .blog-embed { --h: 452; }
+.blog-embed iframe {
+  position: absolute; top: 0; left: 0; width: 326px; height: calc(var(--h) * 1px); border: 0;
+  transform-origin: 0 0; transform: scale(var(--s, 1)); pointer-events: none;
+}
+
+.blog-bar { height: 1px; background: var(--line); }
+.blog-bar span { display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); }
+.blog-more { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem 3rem; flex-wrap: wrap; margin-top: 2.6rem; }
+.blog-more p { max-width: 44rem; margin: 0; color: var(--muted); }
+
+/* Popped card */
+.blog-pop { position: fixed; inset: 0; z-index: 260; display: grid; place-items: center; padding: 1.5rem; }
+.blog-pop[hidden] { display: none; }
+.blog-pop-shade { position: absolute; inset: 0; background: rgba(17, 28, 47, 0.78); backdrop-filter: blur(6px); }
+.blog-pop-card {
+  position: relative; width: min(27.5rem, 88vw, calc((88vh - 120px) * 326 / 452));
+  display: flex; flex-direction: column; gap: 0.75rem; padding: 0.9rem 0.9rem 1rem;
+  background: var(--ivory); border-top: 3px solid var(--gold); box-shadow: 0 60px 120px rgba(0, 0, 0, 0.45);
+}
+.blog-pop-link { display: flex; flex-direction: column; gap: 0.9rem; outline: none; }
+.blog-pop-link:focus-visible .blog-embed { box-shadow: 0 0 0 2px var(--gold); }
+.blog-pop-cta { display: inline-flex; align-items: center; gap: 0.5rem; align-self: center; font: 600 0.74rem/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-deep); }
+.blog-pop-cta .ico-arrow { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform 0.4s var(--ease); }
+.blog-pop-link:hover .blog-pop-cta .ico-arrow { transform: translate(3px, -3px); }
+.blog-pop-close { position: absolute; top: 1.4rem; right: 1.4rem; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--ivory); display: grid; place-items: center; transition: background 0.3s; }
+.blog-pop-close span { position: absolute; width: 1.2rem; height: 1.5px; background: var(--ink-deep); transform: rotate(45deg); }
+.blog-pop-close span + span { transform: rotate(-45deg); }
+.blog-pop-close:hover { background: var(--gold); }
+
+@media (max-width: 900px) { .blog-controls { width: 100%; justify-content: space-between; } }
+@media (max-width: 640px) {
+  .blog-nav { width: 100%; }
+  .blog-count { margin-right: auto; }
+  .blog-card { width: min(16rem, 72vw); margin-right: 1rem; }
+  .blog-arrow { width: 2.6rem; height: 2.6rem; }
+  .blog-pop-close { top: 0.9rem; right: 0.9rem; width: 2.75rem; height: 2.75rem; }
+}

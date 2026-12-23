@@ -589,7 +589,7 @@ function cursor() {
     if (!shown) { shown = true; gsap.to(c, { autoAlpha: 1, duration: 0.3 }); }
   }, { passive: true });
   document.addEventListener('mouseover', (e) => {
-    const view = e.target.closest('.practice-row, .feature-insight, .gallery-item, .pcard-media');
+    const view = e.target.closest('.practice-row, .feature-insight, .gallery-item, .pcard-media, .blog-card, .blog-pop-link');
     const link = !view && e.target.closest('a, button, label, [data-tilt]');
     c.classList.toggle('is-view', !!view);
     c.classList.toggle('is-link', !!link);
@@ -635,6 +635,222 @@ function forms() {
   });
 }
 
+/* ---------------- Blogs: Instagram rail (auto-moving, left to right) ---------------- */
+// Each card shows a fixed window of Instagram's caption-free embed (header + image),
+// scaled to the card's width, so every card is the same size.
+const EMBED_W = 326;
+const fitEmbeds = () => $$('.blog-embed').forEach((el) => el.style.setProperty('--s', el.clientWidth / EMBED_W));
+
+function blogs() {
+  const rail = $('[data-blog-rail]');
+  if (!rail) return;
+  const track = $('[data-blog-track]', rail);
+  const cards = $$('[data-blog-card]', track);
+  const cur = $('[data-blog-current]');
+  const total = $('[data-blog-total]');
+  const bar = $('[data-blog-bar]');
+  const pad = (n) => String(n).padStart(2, '0');
+  const SPEED = 38; // px per second; positive = cards travel from left to right.
+  fitEmbeds();
+  let railW = rail.clientWidth;
+  new ResizeObserver(() => {
+    if (rail.clientWidth === railW) return;
+    railW = rail.clientWidth;
+    fitEmbeds();
+    layout();
+  }).observe(rail);
+
+  // The row loops endlessly: when the visible cards are wider than the screen, one copy of
+  // them follows the originals, and the track's offset wraps within one set's width.
+  let shown = cards;
+  let setW = 0;
+  let step = 0;
+  let loop = false;
+  let x = 0;
+  const wrapX = (v) => (loop ? gsap.utils.wrap(-setW, 0, v) : gsap.utils.clamp(Math.min(0, rail.clientWidth - setW), 0, v));
+  const render = () => {
+    x = wrapX(x);
+    gsap.set(track, { x });
+    const n = shown.length;
+    const i = step ? Math.round(-x / step) % Math.max(n, 1) : 0;
+    cur.textContent = pad(Math.min(n, i + 1));
+    total.textContent = pad(n);
+    // The bar follows the counter: how far through the set the first card on screen is.
+    bar.style.transform = `scaleX(${n ? Math.min(n, i + 1) / n : 0})`;
+  };
+  function layout() {
+    $$('.is-clone', track).forEach((c) => c.remove());
+    if (!shown.length) return;
+    step = shown[0].offsetWidth + parseFloat(getComputedStyle(shown[0]).marginRight);
+    setW = step * shown.length;
+    loop = setW > rail.clientWidth;
+    rail.closest('[data-blogs]').classList.toggle('is-static', !loop);
+    if (loop) {
+      shown.forEach((c) => {
+        const k = c.cloneNode(true);
+        k.classList.add('is-clone');
+        k.setAttribute('aria-hidden', 'true');
+        k.removeAttribute('tabindex');
+        k.addEventListener('click', () => !dragged && open(c, k));
+        track.appendChild(k);
+      });
+      fitEmbeds();
+    }
+    render();
+  }
+
+  // Auto movement: paused while hovered, focused, dragged, popped open, off screen or with reduced motion.
+  const hold = new Set();
+  const pause = (why, on) => (on ? hold.add(why) : hold.delete(why));
+  if (reduced) hold.add('reduced');
+  new IntersectionObserver(([e]) => pause('offscreen', !e.isIntersecting)).observe(rail);
+  if (finePointer) {
+    rail.addEventListener('mouseenter', () => pause('hover', true));
+    rail.addEventListener('mouseleave', () => pause('hover', false));
+  }
+  rail.addEventListener('focusin', () => pause('focus', true));
+  rail.addEventListener('focusout', () => pause('focus', false));
+  let nudge = null;
+  gsap.ticker.add((t, dt) => {
+    if (!loop || hold.size || nudge || document.hidden) return;
+    x += (SPEED * Math.min(dt, 64)) / 1000;
+    render();
+  });
+
+  // Arrows move the row one card; the timer resumes afterwards.
+  const go = (dir) => {
+    if (!step) return;
+    const o = { v: x };
+    const target = Math.round(x / step) * step - dir * step;
+    nudge?.kill();
+    nudge = gsap.to(o, { v: target, duration: reduced ? 0 : 0.7, ease: 'power3.inOut', onUpdate: () => { x = o.v; render(); }, onComplete: () => (nudge = null) });
+  };
+  $('[data-blog-prev]').addEventListener('click', () => go(-1));
+  $('[data-blog-next]').addEventListener('click', () => go(1));
+
+  // Drag (mouse, pen or touch) and sideways trackpad swipes.
+  let down = null;
+  let dragged = false;
+  rail.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    down = { x: e.clientX, start: x, id: e.pointerId };
+    dragged = false;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!down || e.pointerId !== down.id) return;
+    const dx = e.clientX - down.x;
+    if (!dragged && Math.abs(dx) > 6) { dragged = true; pause('drag', true); rail.classList.add('is-dragging'); nudge?.kill(); nudge = null; }
+    if (dragged) { x = down.start + dx; render(); }
+  });
+  const up = () => {
+    if (!down) return;
+    down = null;
+    rail.classList.remove('is-dragging');
+    pause('drag', false);
+    setTimeout(() => (dragged = false), 0);
+  };
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+  rail.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    x -= e.deltaX;
+    render();
+  }, { passive: false });
+
+  // Pop to the front: click (or Enter) brings a card forward; clicking the popped card opens Instagram.
+  const pop = $('[data-blog-pop]');
+  const popCard = $('[data-blog-pop-card]', pop);
+  const frame = $('[data-blog-pop-frame]', pop);
+  const link = $('[data-blog-pop-link]', pop);
+  let from = null;
+  let fromEl = null;
+  function open(card, el = card) {
+    from = card;
+    fromEl = el;
+    pause('pop', true);
+    $('[data-blog-pop-n]', pop).textContent = $('.blog-n', card).textContent;
+    $('[data-blog-pop-kind]', pop).textContent = $('.blog-kind', card).textContent;
+    link.href = card.dataset.url;
+    frame.src = card.dataset.embed;
+    pop.hidden = false;
+    lockScroll(true);
+    const s = $('.blog-embed', popCard);
+    s.style.setProperty('--s', s.clientWidth / EMBED_W);
+    el.classList.add('is-source');
+    if (reduced) return link.focus();
+    const a = el.getBoundingClientRect();
+    const b = popCard.getBoundingClientRect();
+    gsap.timeline({ onComplete: () => link.focus() })
+      .fromTo('.blog-pop-shade', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 0)
+      .fromTo(popCard,
+        { x: a.left + a.width / 2 - (b.left + b.width / 2), y: a.top + a.height / 2 - (b.top + b.height / 2), scale: a.width / b.width },
+        { x: 0, y: 0, scale: 1, duration: 0.75, ease: 'back.out(1.25)' }, 0)
+      .fromTo('.blog-pop-close', { autoAlpha: 0, rotate: -90 }, { autoAlpha: 1, rotate: 0, duration: 0.5 }, 0.3)
+      .fromTo('.blog-pop-cta', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 0.45);
+  }
+  const close = () => {
+    if (pop.hidden) return;
+    const el = fromEl;
+    const done = () => {
+      pop.hidden = true;
+      frame.removeAttribute('src');
+      el.classList.remove('is-source');
+      gsap.set([popCard, '.blog-pop-shade'], { clearProps: 'all' });
+      lockScroll(false);
+      pause('pop', false);
+      (el.isConnected && !el.classList.contains('is-clone') ? el : from).focus({ preventScroll: true });
+    };
+    if (reduced) return done();
+    const a = el.getBoundingClientRect();
+    const b = popCard.getBoundingClientRect();
+    gsap.timeline({ onComplete: done })
+      .to('.blog-pop-close', { autoAlpha: 0, duration: 0.2 }, 0)
+      .to(popCard, { x: a.left + a.width / 2 - (b.left + b.width / 2), y: a.top + a.height / 2 - (b.top + b.height / 2), scale: a.width / b.width, duration: 0.5, ease: 'power3.inOut' }, 0)
+      .to('.blog-pop-shade', { autoAlpha: 0, duration: 0.4 }, 0.1);
+  };
+  cards.forEach((card) => {
+    card.addEventListener('click', () => !dragged && open(card));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(card); }
+    });
+  });
+  $$('[data-blog-close]', pop).forEach((el) => el.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+  link.addEventListener('click', () => setTimeout(close, 300));
+
+  // Filter chips: the row fades out, then the chosen cards slide back in from the left.
+  $$('[data-blog-filter]').forEach((chip) =>
+    chip.addEventListener('click', () => {
+      if (chip.classList.contains('is-on')) return;
+      $$('[data-blog-filter]').forEach((c) => { c.classList.toggle('is-on', c === chip); c.setAttribute('aria-pressed', c === chip); });
+      const k = chip.dataset.blogFilter;
+      const apply = () => {
+        cards.forEach((c) => (c.style.display = k === 'all' || c.dataset.kind === k ? '' : 'none'));
+        shown = cards.filter((c) => c.style.display !== 'none');
+        x = 0;
+        layout();
+        if (!reduced) gsap.fromTo($$('[data-blog-card]', track), { xPercent: -30, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 0.8, stagger: 0.04, ease: 'expo.out', clearProps: 'transform' });
+      };
+      if (reduced) return apply();
+      gsap.to($$('[data-blog-card]', track), { autoAlpha: 0, duration: 0.3, ease: 'power2.in', onComplete: apply });
+    })
+  );
+
+  layout();
+  // Entrance: cards slide in from the left, in the direction the row travels.
+  if (!reduced) {
+    const all = $$('[data-blog-card]', track);
+    gsap.set(all, { xPercent: -40, autoAlpha: 0 });
+    ScrollTrigger.create({
+      trigger: rail,
+      start: 'top 88%',
+      once: true,
+      onEnter: () => gsap.to($$('[data-blog-card]', track), { xPercent: 0, autoAlpha: 1, duration: 1.1, stagger: 0.06, ease: 'expo.out', clearProps: 'transform' }),
+    });
+  }
+}
+
 /* ---------------- Boot ---------------- */
 async function boot() {
   splitWordmarks();
@@ -646,6 +862,7 @@ async function boot() {
   cursor();
   magnetic();
   tilt();
+  blogs();
 
   if (reduced) {
     $$('[data-loader]').forEach((l) => l.remove());
