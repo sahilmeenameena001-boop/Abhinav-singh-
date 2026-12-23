@@ -3,13 +3,8 @@ import { mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node
 import { dirname, resolve } from 'node:path';
 import { site, nav, values, courts, stats, appointments, institutions, roles, practices, principles, process, faqs, bio, disclaimer, credit } from '../src/content.mjs';
 import { TEMPLE } from '../src/marks.js';
-import { loadInstagram } from './instagram.mjs';
 
 const root = resolve(import.meta.dirname, '..');
-// Public address of the site (site.url in src/content.mjs). Change it there when a custom domain is connected.
-const SITE_URL = site.url.replace(/\/$/, '');
-// Instagram posts for the Blogs page, from BLOG/instagram-embeds.txt, in file order.
-const instaPosts = loadInstagram(resolve(root, 'BLOG/instagram-embeds.txt'));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /* ---------------- Fragments ---------------- */
@@ -25,7 +20,6 @@ const icons = {
   chat: '<svg viewBox="0 0 24 24"><path d="M4 20l1.5-4A8 8 0 1 1 9 19.3z"/><path d="M9 10h6M9 13h4"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
-  instagram: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg>',
 };
 
 const img = (name, alt, { cls = '', sizes = '100vw', eager = false } = {}) =>
@@ -118,7 +112,6 @@ const footer = () => `
           <li><a href="${site.phoneHref}">${site.phone}</a></li>
           <li><a href="mailto:${site.email}">${site.email}</a></li>
           <li><a href="${site.whatsapp}" target="_blank" rel="noopener">WhatsApp</a></li>
-          <li><a href="${site.instagram}" target="_blank" rel="noopener">Instagram profile</a></li>
         </ul>
       </div>
     </div>
@@ -153,8 +146,7 @@ const page = ({ path, title, description, body, home = false }) => `<!doctype ht
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="${SITE_URL}/images/portrait-railing-lg.webp">
-<!--seo-url-->
+<meta property="og:image" content="/images/portrait-railing-lg.webp">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>
   // Decide before first paint whether the loader / page curtain should cover the page.
@@ -594,58 +586,6 @@ const articlePage = page({
 ${cta()}`,
 });
 
-/* ---------------- Blogs (Instagram rail) ---------------- */
-const blogsPage = (() => {
-  const pad = (n) => String(n).padStart(2, '0');
-  const card = (p) => `
-      <article class="blog-card" data-blog-card data-kind="${p.kind}" data-url="${p.url}" data-embed="${p.embed}" tabindex="0" role="button" aria-label="${p.kind === 'reel' ? 'Reel' : 'Post'} No. ${p.n}: bring to front">
-        <div class="blog-card-top"><span class="blog-n">No. ${p.n}</span><span class="blog-kind">${p.kind === 'reel' ? 'Reel' : 'Post'}</span></div>
-        <div class="blog-embed"><iframe src="${p.embed}" title="Instagram ${p.kind} No. ${p.n}" loading="lazy" scrolling="no" tabindex="-1"></iframe></div>
-      </article>`;
-  return page({
-    path: '/blogs/',
-    title: `Blogs | ${site.firm}`,
-    description: `Blogs and legal explainers by the ${site.firm}, Advocate-on-Record, Supreme Court of India: short notes on courts, cheques, writs and disputes, as shared on Instagram.`,
-    body: `
-${pageHero({ kicker: 'Blogs', title: 'Notes from<br><em>the bar.</em>', lead: `Short explainers, updates from court and practical legal pointers from the ${site.firm}, as shared on our social handle.`, crumbs: [{ label: 'Blogs' }] })}
-<section class="blogs" data-blogs>
-  <div class="container">
-    <div class="section-head">
-      <div><h2 class="section-title" data-split>From our <em>feed.</em></h2></div>
-    </div>
-  </div>
-  <div class="blog-rail" data-blog-rail aria-label="Instagram posts. The row moves on its own; hover or focus to pause, drag or use the arrows to move it.">
-    <div class="blog-track" data-blog-track>${instaPosts.map(card).join('')}
-    </div>
-  </div>
-  <div class="container">
-    <div class="blog-nav" data-reveal>
-      <span class="blog-count"><b data-blog-current>01</b> / <span data-blog-total>${pad(instaPosts.length)}</span></span>
-      <button class="blog-arrow" type="button" data-blog-prev aria-label="Previous post">${arrow}</button>
-      <button class="blog-arrow" type="button" data-blog-next aria-label="Next post">${arrow}</button>
-    </div>
-    <div class="blog-bar" aria-hidden="true"><span data-blog-bar></span></div>
-    <div class="blog-more" data-reveal>
-      <p>The ${site.firm} blog: notes on the questions clients bring most often, from security cheques under Section 138 of the Negotiable Instruments Act to writ petitions and appeals before the Supreme Court of India. For longer reading, see the chambers’ articles.</p>
-      <a class="link-line" href="/insights/"><span>Read our articles</span>${arrow}</a>
-    </div>
-  </div>
-</section>
-<div class="blog-pop" data-blog-pop hidden>
-  <div class="blog-pop-shade" data-blog-close></div>
-  <div class="blog-pop-card" data-blog-pop-card role="dialog" aria-modal="true" aria-label="Instagram post">
-    <div class="blog-card-top"><span class="blog-n" data-blog-pop-n></span><span class="blog-kind" data-blog-pop-kind></span></div>
-    <a class="blog-pop-link" data-blog-pop-link href="#" target="_blank" rel="noopener" aria-label="Open this post on Instagram">
-      <div class="blog-embed"><iframe data-blog-pop-frame title="Instagram post" scrolling="no" tabindex="-1"></iframe></div>
-      <span class="blog-pop-cta">Click again to open on Instagram ${arrowUp}</span>
-    </a>
-  </div>
-  <button class="blog-pop-close" type="button" data-blog-close aria-label="Close"><span></span><span></span></button>
-</div>
-${cta()}`,
-  }).replace('<body id="top">', '<body id="top" class="page-blogs">');
-})();
-
 /* ---------------- FAQs ---------------- */
 const faqPage = page({
   path: '/faqs/',
@@ -672,7 +612,6 @@ ${pageHero({ kicker: 'Contact', title: 'Request a<br><em>consultation.</em>', le
       <a class="contact-card" href="${site.phoneHref}" data-reveal data-tilt><span class="cc-icon">${icons.phone}</span><small>Call</small><strong>${site.phone}</strong></a>
       <a class="contact-card" href="mailto:${site.email}" data-reveal data-tilt><span class="cc-icon">${icons.mail}</span><small>Email</small><strong>${site.email}</strong></a>
       <a class="contact-card" href="${site.whatsapp}" target="_blank" rel="noopener" data-reveal data-tilt><span class="cc-icon">${icons.chat}</span><small>WhatsApp</small><strong>Message the chambers</strong></a>
-      <a class="contact-card" href="${site.instagram}" target="_blank" rel="noopener" data-reveal data-tilt><span class="cc-icon">${icons.instagram}</span><small>Instagram profile</small><strong>@${site.instagramHandle}</strong></a>
       <figure class="contact-photo" data-img-reveal>${img('conference-address', 'Abhinav Singh', { sizes: '(min-width: 900px) 30vw, 100vw' })}</figure>
     </div>
     <form class="enquiry" data-enquiry novalidate>
@@ -721,36 +660,19 @@ const out = [
   ...practicePages,
   { file: 'insights/index.html', html: insightsIndex },
   { file: 'insights/the-security-cheque-trap/index.html', html: articlePage },
-  { file: 'blogs/index.html', html: blogsPage },
   { file: 'faqs/index.html', html: faqPage },
   { file: 'contact/index.html', html: contact },
   { file: '404.html', html: notFound },
 ];
 
-for (const dir of ['about', 'practice-areas', 'insights', 'blogs', 'faqs', 'contact']) {
+for (const dir of ['about', 'practice-areas', 'insights', 'faqs', 'contact']) {
   const p = resolve(root, dir);
   if (existsSync(p)) rmSync(p, { recursive: true });
 }
-// Public URL for a generated file: about/index.html -> /about/
-const urlFor = (file) => `${SITE_URL}/${file.replace(/index\.html$/, '')}`;
 for (const { file, html } of out) {
   const p = resolve(root, file);
   mkdirSync(dirname(p), { recursive: true });
-  // 404 gets noindex; every other page gets its canonical address.
-  const seo = file === '404.html'
-    ? '<meta name="robots" content="noindex">'
-    : `<link rel="canonical" href="${urlFor(file)}">\n<meta property="og:url" content="${urlFor(file)}">`;
-  writeFileSync(p, html.replace('<!--seo-url-->', seo));
+  writeFileSync(p, html);
 }
-
-// Sitemap and robots.txt go in public/ so Vite copies them to the site root.
-const today = new Date().toISOString().slice(0, 10);
-const indexed = out.map((o) => o.file).filter((f) => f !== '404.html');
-writeFileSync(resolve(root, 'public/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${indexed.map((f) => `  <url><loc>${urlFor(f)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
-</urlset>
-`);
-writeFileSync(resolve(root, 'public/robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 writeFileSync(resolve(root, 'pages.json'), JSON.stringify(out.map((o) => o.file), null, 2));
 console.log(`Generated ${out.length} pages.`);

@@ -11,8 +11,6 @@ export const site = {
   whatsapp: 'https://wa.me/919811188892',
   email: 'abhinavsinghadv@gmail.com',
   url: 'https://chambers-of-abhinav-singh.vercel.app',
-  instagram: 'https://www.instagram.com/chambersofabhinavsingh/',
-  instagramHandle: 'chambersofabhinavsingh',
 };
 
 export const nav = [
@@ -20,7 +18,6 @@ export const nav = [
   { label: 'About', href: '/about/' },
   { label: 'Practice', href: '/practice-areas/' },
   { label: 'Insights', href: '/insights/' },
-  { label: 'Blogs', href: '/blogs/' },
   { label: 'FAQs', href: '/faqs/' },
 ];
 
