@@ -701,7 +701,7 @@ function blogs() {
       });
       fitEmbeds();
     }
-    // Keep the same card in the middle (card 1 on first load and after a filter).
+    // Keep the same card in the middle (card 1 on first load).
     x = loop ? centreX(mid) : 0;
     render();
   }
@@ -826,24 +826,6 @@ function blogs() {
   $$('[data-blog-close]', pop).forEach((el) => el.addEventListener('click', close));
   document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
   link.addEventListener('click', () => setTimeout(close, 300));
-
-  // Filter chips: the row fades out, then the chosen cards slide back in from the right.
-  $$('[data-blog-filter]').forEach((chip) =>
-    chip.addEventListener('click', () => {
-      if (chip.classList.contains('is-on')) return;
-      $$('[data-blog-filter]').forEach((c) => { c.classList.toggle('is-on', c === chip); c.setAttribute('aria-pressed', c === chip); });
-      const k = chip.dataset.blogFilter;
-      const apply = () => {
-        cards.forEach((c) => (c.style.display = k === 'all' || c.dataset.kind === k ? '' : 'none'));
-        shown = cards.filter((c) => c.style.display !== 'none');
-        mid = 0;
-        layout();
-        if (!reduced) gsap.fromTo($$('[data-blog-card]', track), { xPercent: 30, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 0.8, stagger: 0.04, ease: 'expo.out', clearProps: 'transform' });
-      };
-      if (reduced) return apply();
-      gsap.to($$('[data-blog-card]', track), { autoAlpha: 0, duration: 0.3, ease: 'power2.in', onComplete: apply });
-    })
-  );
 
   layout();
   // Entrance: cards slide in from the right, in the direction the row travels.

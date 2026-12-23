@@ -596,10 +596,7 @@ ${cta()}`,
 
 /* ---------------- Blogs (Instagram rail) ---------------- */
 const blogsPage = (() => {
-  const reels = instaPosts.filter((p) => p.kind === 'reel').length;
   const pad = (n) => String(n).padStart(2, '0');
-  const chip = (k, label, count, on = false) =>
-    `<button class="blog-chip${on ? ' is-on' : ''}" type="button" data-blog-filter="${k}" aria-pressed="${on}">${label}<sup>${count}</sup></button>`;
   const card = (p) => `
       <article class="blog-card" data-blog-card data-kind="${p.kind}" data-url="${p.url}" data-embed="${p.embed}" tabindex="0" role="button" aria-label="${p.kind === 'reel' ? 'Reel' : 'Post'} No. ${p.n}: bring to front">
         <div class="blog-card-top"><span class="blog-n">No. ${p.n}</span><span class="blog-kind">${p.kind === 'reel' ? 'Reel' : 'Post'}</span></div>
@@ -614,9 +611,8 @@ ${pageHero({ kicker: 'Blogs', title: 'Notes from<br><em>the bar.</em>', lead: `S
 <section class="blogs" data-blogs>
   <div class="container">
     <div class="section-head">
-      <div>${eyebrow('On Instagram')}<h2 class="section-title" data-split>From our <em>feed.</em></h2></div>
+      <div><h2 class="section-title" data-split>From our <em>feed.</em></h2></div>
       <div class="blog-controls" data-reveal>
-        <div class="blog-chips" role="group" aria-label="Filter posts">${chip('all', 'All', instaPosts.length, true)}${chip('post', 'Posts', instaPosts.length - reels)}${reels ? chip('reel', 'Reels', reels) : ''}</div>
         <div class="blog-nav">
           <span class="blog-count" aria-live="polite"><b data-blog-current>01</b> / <span data-blog-total>${pad(instaPosts.length)}</span></span>
           <button class="blog-arrow" type="button" data-blog-prev aria-label="Previous post">${arrow}</button>
