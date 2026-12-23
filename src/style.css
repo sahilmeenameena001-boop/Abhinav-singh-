@@ -651,8 +651,8 @@ html:not(.js) .acc-body { height: auto; }
 .page-blogs .page-hero .eyebrow-rule { width: 3.4rem; }
 .blogs { padding-bottom: var(--section); }
 .blogs .section-head { margin-bottom: clamp(2rem, 4vw, 3.2rem); }
-.blog-controls { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; }
-.blog-nav { display: flex; align-items: center; gap: 0.6rem; }
+/* Counter and arrows sit centred right below the rail. */
+.blog-nav { display: flex; justify-content: center; align-items: center; gap: 0.6rem; margin: -1.4rem 0 2.2rem; }
 .blog-count { font: 400 1.05rem/1 var(--serif); color: var(--muted); margin-right: 0.5rem; min-width: 4rem; }
 .blog-count b { font-weight: 400; color: var(--ink-deep); font-size: 1.5rem; }
 .blog-arrow {
@@ -723,10 +723,7 @@ html:not(.js) .acc-body { height: auto; }
 .blog-pop-close span + span { transform: rotate(-45deg); }
 .blog-pop-close:hover { background: var(--gold); }
 
-@media (max-width: 900px) { .blog-controls { width: 100%; justify-content: space-between; } }
 @media (max-width: 640px) {
-  .blog-nav { width: 100%; }
-  .blog-count { margin-right: auto; }
   .blog-card { width: min(16rem, 72vw); margin-right: 1rem; }
   .blog-arrow { width: 2.6rem; height: 2.6rem; }
   .blog-pop-close { top: 0.9rem; right: 0.9rem; width: 2.75rem; height: 2.75rem; }

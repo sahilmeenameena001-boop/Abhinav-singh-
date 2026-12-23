@@ -612,13 +612,6 @@ ${pageHero({ kicker: 'Blogs', title: 'Notes from<br><em>the bar.</em>', lead: `S
   <div class="container">
     <div class="section-head">
       <div><h2 class="section-title" data-split>From our <em>feed.</em></h2></div>
-      <div class="blog-controls" data-reveal>
-        <div class="blog-nav">
-          <span class="blog-count" aria-live="polite"><b data-blog-current>01</b> / <span data-blog-total>${pad(instaPosts.length)}</span></span>
-          <button class="blog-arrow" type="button" data-blog-prev aria-label="Previous post">${arrow}</button>
-          <button class="blog-arrow" type="button" data-blog-next aria-label="Next post">${arrow}</button>
-        </div>
-      </div>
     </div>
   </div>
   <div class="blog-rail" data-blog-rail aria-label="Instagram posts. The row moves on its own; hover or focus to pause, drag or use the arrows to move it.">
@@ -626,6 +619,11 @@ ${pageHero({ kicker: 'Blogs', title: 'Notes from<br><em>the bar.</em>', lead: `S
     </div>
   </div>
   <div class="container">
+    <div class="blog-nav" data-reveal>
+      <span class="blog-count"><b data-blog-current>01</b> / <span data-blog-total>${pad(instaPosts.length)}</span></span>
+      <button class="blog-arrow" type="button" data-blog-prev aria-label="Previous post">${arrow}</button>
+      <button class="blog-arrow" type="button" data-blog-next aria-label="Next post">${arrow}</button>
+    </div>
     <div class="blog-bar" aria-hidden="true"><span data-blog-bar></span></div>
     <div class="blog-more" data-reveal>
       <p>The ${site.firm} blog: notes on the questions clients bring most often, from security cheques under Section 138 of the Negotiable Instruments Act to writ petitions and appeals before the Supreme Court of India. For longer reading, see the chambers’ articles.</p>
