@@ -646,7 +646,7 @@ html:not(.js) .acc-body { height: auto; }
 
 .faq-page { padding-top: 0; }
 
-/* ---------------- Blogs: Instagram rail (moves on its own, left to right) ---------------- */
+/* ---------------- Blogs: Instagram rail (moves on its own, right to left) ---------------- */
 .page-blogs .page-hero .eyebrow { font-size: clamp(0.95rem, 1.3vw, 1.15rem); gap: 1.1rem; }
 .page-blogs .page-hero .eyebrow-rule { width: 3.4rem; }
 .blogs { padding-bottom: var(--section); }

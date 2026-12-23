@@ -635,7 +635,7 @@ function forms() {
   });
 }
 
-/* ---------------- Blogs: Instagram rail (auto-moving, left to right) ---------------- */
+/* ---------------- Blogs: Instagram rail (auto-moving, right to left) ---------------- */
 // Each card shows a fixed window of Instagram's caption-free embed (header + image),
 // scaled to the card's width, so every card is the same size.
 const EMBED_W = 326;
@@ -650,7 +650,7 @@ function blogs() {
   const total = $('[data-blog-total]');
   const bar = $('[data-blog-bar]');
   const pad = (n) => String(n).padStart(2, '0');
-  const SPEED = 38; // px per second; positive = cards travel from left to right.
+  const SPEED = -50; // px per second; negative = cards travel from right to left.
   fitEmbeds();
   let railW = rail.clientWidth;
   new ResizeObserver(() => {
@@ -819,7 +819,7 @@ function blogs() {
   document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
   link.addEventListener('click', () => setTimeout(close, 300));
 
-  // Filter chips: the row fades out, then the chosen cards slide back in from the left.
+  // Filter chips: the row fades out, then the chosen cards slide back in from the right.
   $$('[data-blog-filter]').forEach((chip) =>
     chip.addEventListener('click', () => {
       if (chip.classList.contains('is-on')) return;
@@ -830,7 +830,7 @@ function blogs() {
         shown = cards.filter((c) => c.style.display !== 'none');
         x = 0;
         layout();
-        if (!reduced) gsap.fromTo($$('[data-blog-card]', track), { xPercent: -30, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 0.8, stagger: 0.04, ease: 'expo.out', clearProps: 'transform' });
+        if (!reduced) gsap.fromTo($$('[data-blog-card]', track), { xPercent: 30, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 0.8, stagger: 0.04, ease: 'expo.out', clearProps: 'transform' });
       };
       if (reduced) return apply();
       gsap.to($$('[data-blog-card]', track), { autoAlpha: 0, duration: 0.3, ease: 'power2.in', onComplete: apply });
@@ -838,10 +838,10 @@ function blogs() {
   );
 
   layout();
-  // Entrance: cards slide in from the left, in the direction the row travels.
+  // Entrance: cards slide in from the right, in the direction the row travels.
   if (!reduced) {
     const all = $$('[data-blog-card]', track);
-    gsap.set(all, { xPercent: -40, autoAlpha: 0 });
+    gsap.set(all, { xPercent: 40, autoAlpha: 0 });
     ScrollTrigger.create({
       trigger: rail,
       start: 'top 88%',
